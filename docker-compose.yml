@@ -1,0 +1,49 @@
+services:
+  db:
+    build: ./DB
+    container_name: project1_db
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: secretpassword
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: project1_backend
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: appdb
+      DB_USER: appuser
+      DB_PASSWORD: secretpassword
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: project1_frontend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend/index.html:/usr/share/nginx/html/index.html:ro
+    depends_on:
+      - backend
+    networks:
+      - app_net
+    restart: unless-stopped
+
+volumes:
+  db_data:
+
+networks:
+  app_net:
